@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.ico">
+<title>网络弹性法案自检 · 你的产品是否已经在报告义务里</title>
+<style>
+  :root{
+    --ink:#0F1B2D; --ink2:#33415C; --muted:#6B7893;
+    --gold:#B8873B; --gold-l:#F0E4CE;
+    --bg:#FAF9F6; --card:#FFFFFF; --line:#E4E1DA;
+    --ok:#2F7D5F; --warn:#B4552A; --warn-bg:#FBF1EA; --red:#9B2C2C;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{background:var(--ink);color:#fff;padding:34px 24px 30px;border-bottom:3px solid var(--gold)}
+  .wrap{max-width:880px;margin:0 auto}
+  header h1{margin:0 0 8px;font-size:23px;font-weight:600;letter-spacing:.3px}
+  header p{margin:0;color:#B9C3D6;font-size:14px;max-width:680px}
+  main{max-width:880px;margin:0 auto;padding:26px 24px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:18px}
+  .card h2{margin:0 0 4px;font-size:16px;font-weight:600}
+  .card h2 .n{
+    display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;
+    background:var(--gold);color:#fff;border-radius:50%;font-size:12px;margin-right:8px;vertical-align:1px;
+  }
+  .hint{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .q{margin:0 0 18px}
+  .q > label{display:block;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:7px}
+  .q .sub{font-weight:400;color:var(--muted);font-size:12.5px;display:block;margin-top:2px}
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg label{
+    display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;
+    padding:6px 14px;font-size:13.5px;cursor:pointer;background:#fff;color:var(--ink2);
+  }
+  .seg label:hover{border-color:var(--gold)}
+  .seg input{width:15px;height:15px;accent-color:var(--gold);cursor:pointer}
+  select{
+    width:100%;max-width:560px;padding:8px 10px;border:1px solid var(--line);
+    border-radius:6px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink);
+  }
+  select:focus{outline:2px solid var(--gold-l);border-color:var(--gold)}
+  button{font-family:inherit;font-size:14px;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink2);padding:8px 14px}
+  button:hover{border-color:var(--gold);color:var(--ink)}
+  button.primary{background:var(--ink);color:#fff;border-color:var(--ink);padding:11px 26px;font-size:15px;font-weight:600}
+  button.primary:hover{background:#1B2C46}
+  .verdict{border-radius:10px;padding:18px 20px;margin:6px 0 18px}
+  .verdict .t{font-size:12.5px;letter-spacing:1px;text-transform:uppercase;color:#8A7B60;margin-bottom:6px}
+  .verdict .v{font-size:21px;font-weight:700;line-height:1.35}
+  .verdict .d{font-size:13.5px;margin-top:8px;line-height:1.7}
+  .v-yes{background:var(--warn-bg);border:1px solid #EBCFBC}
+  .v-yes .v{color:var(--warn)}
+  .v-no{background:#F3F7F4;border:1px solid #CFE2D6}
+  .v-no .v{color:var(--ok)}
+  .v-ask{background:#F5F3EC;border:1px solid #E2DBC8}
+  .v-ask .v{color:#8A7B60}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px}
+  .kpi{background:#FBFAF7;border:1px solid var(--line);border-radius:8px;padding:14px 16px;text-align:center}
+  .kpi .v{font-size:27px;font-weight:700;color:var(--gold);line-height:1.2}
+  .kpi .k{font-size:12.5px;color:var(--muted);margin-top:4px}
+  h3{font-size:14px;font-weight:600;margin:22px 0 8px;color:var(--ink2)}
+  ul{margin:6px 0 0;padding-left:20px}
+  li{margin:5px 0}
+  .tl{border-left:2px solid var(--line);padding-left:18px;margin:8px 0 0}
+  .tl .it{position:relative;padding:0 0 18px}
+  .tl .it:before{
+    content:"";position:absolute;left:-25px;top:6px;width:11px;height:11px;border-radius:50%;
+    background:#fff;border:2px solid var(--line);
+  }
+  .tl .it.on:before{background:var(--warn);border-color:var(--warn)}
+  .tl .it.future:before{background:#fff;border-color:var(--gold)}
+  .tl .d{font-size:12.5px;color:var(--muted);letter-spacing:.3px}
+  .tl .h{font-size:14.5px;font-weight:600;margin:1px 0 3px}
+  .tl .b{font-size:13.5px;color:var(--ink2)}
+  .flag{background:var(--warn-bg);border-left:3px solid var(--warn);border-radius:0 6px 6px 0;padding:10px 14px;margin:8px 0;font-size:13.5px;color:#6E3A20}
+  .flag b{color:var(--warn)}
+  .calm{background:#F3F7F4;border-left:3px solid var(--ok);border-radius:0 6px 6px 0;padding:10px 14px;margin:10px 0;font-size:13.5px;color:#25513C}
+  .hidden{display:none}
+  footer{border-top:1px solid var(--line);padding:22px 24px 40px;color:var(--muted);font-size:12.5px;line-height:1.75}
+  footer b{color:var(--ink2)}
+  .note{font-size:12.5px;color:var(--muted);margin-top:14px}
+  @media(max-width:680px){.kpis{grid-template-columns:1fr}}
+  @media print{header{background:#fff;color:var(--ink);border-bottom:2px solid var(--ink)}header p{color:var(--ink2)}button,#formCard{display:none}}
+
+/* 统一顶栏：返回主站 */
+.zwbar{background:#070C16;border-bottom:1px solid rgba(232,196,124,.22);padding:10px 0;position:relative;z-index:50}
+.zwbar .w{max-width:880px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.zwbar a{display:flex;align-items:center;gap:10px;text-decoration:none;color:#e8edff;font-size:13.5px;font-weight:600;letter-spacing:.3px}
+.zwbar img{width:30px;height:30px;border-radius:50%;display:block}
+.zwbar .bk{color:#a9c6ff;font-weight:500;font-size:13px;border:1px solid rgba(127,168,255,.3);border-radius:8px;padding:6px 14px;transition:.2s}
+.zwbar .bk:hover{background:rgba(47,124,246,.14);color:#e8c47c;border-color:rgba(232,196,124,.4)}
+.zwbar small{display:block;font-size:10px;color:#6f8099;font-weight:400;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="zwbar">
+  <div class="w">
+    <a href="https://zinwaweio.com/">
+      <img src="assets/logo-64.png" alt="ZINWAWE">
+      <span>香港金沃纬智能科技<small>ZINWAWE · COMPLIANCE TOOLS</small></span>
+    </a>
+    <a class="bk" href="https://zinwaweio.com/">← 返回官网</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <h1>网络弹性法案（CRA）自检</h1>
+    <p>回答七个问题，判断你的产品是否落在欧盟网络弹性法案范围内、属于哪一档、现在就能被要求做什么。报告义务从 2026 年 9 月 11 日起已经生效，全面适用在 2027 年 12 月 11 日。全部在本机计算，不上传任何信息。</p>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="formCard">
+    <h2><span class="n">1</span>七个问题</h2>
+    <p class="hint">选最接近的一项即可。拿不准的，选“不确定”，工具会告诉你该去查什么。</p>
+
+    <div class="q">
+      <label>1. 你的产品含数字元素吗？<span class="sub">软件、固件、能联网、能处理数据，满足任一即算。纯机械、纯纺织品、纯包装不算。</span></label>
+      <div class="seg">
+        <label><input type="radio" name="pde" value="yes" checked>含</label>
+        <label><input type="radio" name="pde" value="no">不含</label>
+      </div>
+    </div>
+
+    <div class="q">
+      <label>2. 产品在欧盟市场销售或准备销售吗？<span class="sub">包括通过电商平台跨境销售给欧盟消费者。</span></label>
+      <div class="seg">
+        <label><input type="radio" name="eu" value="yes" checked>是</label>
+        <label><input type="radio" name="eu" value="no">否</label>
+      </div>
+    </div>
+
+    <div class="q">
+      <label>3. 产品是否已被下面这些法规单独管？<span class="sub">医疗器械、机动车、航空、国防、化学品等，若已被专门法规覆盖，可能整类排除在 CRA 之外。</span></label>
+      <div class="seg">
+        <label><input type="radio" name="excl" value="no" checked>没有</label>
+        <label><input type="radio" name="excl" value="yes">已被专门法规管</label>
+        <label><input type="radio" name="excl" value="unsure">不确定</label>
+      </div>
+    </div>
+
+    <div class="q">
+      <label style="font-weight:600">4. 属于哪一档？
+        <span class="sub">下面是举例，不是完整清单。完整分类见法规附件 II 与附件 III。</span>
+      </label>
+      <select id="tier">
+        <option value="default" selected>普通含数字元素产品 —— 蓝牙音箱、普通智能插座、带 App 的花盆、玩具、照明</option>
+        <option value="imp1">重要产品（第一类）—— 路由器、智能门锁、婴儿监视器、安防摄像头、浏览器、密码管理器、VPN、微控制器</option>
+        <option value="imp2">重要产品（第二类）—— 防火墙、入侵检测、虚拟机监控器、防篡改芯片</option>
+        <option value="crit">关键产品 —— 硬件安全模块、智能卡与安全元件、部分智能计量设备</option>
+        <option value="unsure">不确定，需要判断</option>
+      </select>
+    </div>
+
+    <div class="q">
+      <label>5. 产品含无线功能吗？<span class="sub">WiFi、蓝牙、蜂窝、RFID 等，会同时触发无线电设备指令。</span></label>
+      <div class="seg">
+        <label><input type="radio" name="radio" value="yes" checked>含</label>
+        <label><input type="radio" name="radio" value="no">不含</label>
+      </div>
+    </div>
+
+    <div class="q">
+      <label>6. 企业规模<span class="sub">微型与小型企业在部分文档义务上有简化，但安全问题与报告义务不豁免。</span></label>
+      <div class="seg">
+        <label><input type="radio" name="size" value="micro">微型（&lt;10 人）</label>
+        <label><input type="radio" name="size" value="small" checked>小型（&lt;50 人）</label>
+        <label><input type="radio" name="size" value="medium">中型（&lt;250 人）</label>
+        <label><input type="radio" name="size" value="large">大型</label>
+      </div>
+    </div>
+
+    <div class="q">
+      <label style="font-weight:600">7. 你在这条链上的角色</label>
+      <select id="role">
+        <option value="maker" selected>自己开发或定制的软件/固件，以自己的名义投放市场</option>
+        <option value="oem">贴牌：用工厂现成方案，贴自己的品牌卖</option>
+        <option value="trader">纯贸易/分销：不改产品、不改品牌</option>
+        <option value="oss">开源项目，没有商业活动</option>
+      </select>
+    </div>
+
+    <div style="margin-top:22px">
+      <button class="primary" onclick="run()">看结果</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="resultCard">
+    <h2><span class="n">2</span>判断结果</h2>
+    <div id="verdict"></div>
+    <div class="kpis" id="kpis"></div>
+    <div id="detail"></div>
+
+    <div class="calm">
+      需要有人把技术文件、风险评估、支持期声明、漏洞报告流程做出来，或者不确定自己的产品落在哪一档，来信说明产品与出口国家：<b>vincent@zinwaweio.com</b>。第一次判断不收费。
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>免责声明</b><br>
+    本工具是范围初筛，不是法律意见，也不构成合规认证或合格评定。产品分类、支持期长短、报告义务的具体触发条件，需结合产品实际功能判断；正式结论以公告机构、欧盟官方指南与执业律师意见为准。<br>
+    依据：欧盟《网络弹性法案》Regulation (EU) 2024/2847。报告义务自 2026 年 9 月 11 日适用，其余义务自 2027 年 12 月 11 日适用。罚则见该法规第 64 条。<br>
+    <span class="note">ZINWAWE · HK ZINWAVE INTELLIGENT TECHNOLOGY CO., LIMITED · 开源工具，可自由复制修改，保留出处即可。</span>
+  </div>
+</footer>
+
+<script>
+const TIER = {
+  default:{name:"普通含数字元素产品", third:false, note:"只需自我评估，不需要公告机构介入。"},
+  imp1:   {name:"重要产品（第一类）", third:false, note:"可用协调标准或网络安全认证自我评估；若无可用的协调标准，需第三方合格评定。"},
+  imp2:   {name:"重要产品（第二类）", third:true,  note:"原则上必须经公告机构做第三方合格评定。"},
+  crit:   {name:"关键产品",           third:true,  note:"必须走欧洲网络安全认证或第三方合格评定，门槛最高。"},
+  unsure: {name:"档位待定",           third:null,  note:"需要先做产品功能与附件清单的比对，才能定档。"}
+};
+
+function val(n){ return document.querySelector(`input[name=${n}]:checked`).value; }
+
+function run(){
+  const pde  = val("pde");
+  const eu   = val("eu");
+  const excl = val("excl");
+  const tier = document.getElementById("tier").value;
+  const radio= val("radio");
+  const size = val("size");
+  const role = document.getElementById("role").value;
+
+  const vt = document.getElementById("verdict");
+  const kp = document.getElementById("kpis");
+  const dt = document.getElementById("detail");
+  kp.innerHTML = ""; dt.innerHTML = "";
+
+  // 一、是否在范围内
+  if (pde === "no"){
+    vt.className = "verdict v-no";
+    vt.innerHTML = `<div class="t">判断</div><div class="v">不在 CRA 范围内</div>
+      <div class="d">产品不含数字元素，CRA 管不到。但如果在欧盟卖，包装 EPR、通用产品安全、以及带电池时的电池法规仍然适用——那几条和这条是分开的。</div>`;
+    show();
+    return;
+  }
+  if (eu === "no"){
+    vt.className = "verdict v-no";
+    vt.innerHTML = `<div class="t">判断</div><div class="v">现在不在范围内</div>
+      <div class="d">不投放欧盟市场，CRA 不适用。但要留意：只要有一单经平台卖到欧盟消费者手里，就构成投放市场，义务立刻成立。</div>`;
+    return show();
+  }
+  if (role === "oss"){
+    vt.className = "verdict v-ask";
+    vt.innerHTML = `<div class="t">判断</div><div class="v">可能豁免，但有条件</div>
+      <div class="d">非商业活动的自由开源软件不在 CRA 范围内。但两条边界要看清：一是“非商业”指不通过它收钱；二是如果这个开源组件被装进你卖的硬件里，硬件制造商要承担全部义务——豁免的是开源项目本身，不是产品。</div>`;
+    return show();
+  }
+  if (excl === "yes"){
+    vt.className = "verdict v-ask";
+    vt.innerHTML = `<div class="t">判断</div><div class="v">可能整类排除，但要逐条核</div>
+      <div class="d">若产品已被医疗器械、机动车、航空、国防等专门法规覆盖，且那些法规覆盖了网络安全要求，CRA 不重复适用。但排除是按条比对，不是按行业笼统套用——很多产品只是“沾边”，仍落在 CRA 里。</div>`;
+    return show();
+  }
+
+  const t = TIER[tier];
+  vt.className = "verdict v-yes";
+  vt.innerHTML = `<div class="t">判断</div>
+    <div class="v">在 CRA 范围内${tier==="unsure" ? "（档位待定）" : " · " + t.name}</div>
+    <div class="d">你的产品在欧盟属于“含数字元素的产品”，制造商义务由以其名义投放市场的一方承担。${role==="oem" ? "贴牌销售时，即便方案是工厂的，法律上你就是制造商——义务全在你身上，不在工厂。" : ""}${role==="trader" ? "纯分销且未改品牌时，主要义务在制造商，但你要承担核查与配合义务。" : ""}</div>`;
+
+  kp.innerHTML = `
+    <div class="kpi"><div class="v">24h</div><div class="k">漏洞预警时限</div></div>
+    <div class="kpi"><div class="v">72h</div><div class="k">详细报告时限</div></div>
+    <div class="kpi"><div class="v">≥5 年</div><div class="k">支持期下限</div></div>`;
+
+  const items = [];
+  items.push(`
+    <h3>已经生效的（2026 年 9 月 11 日起）</h3>
+    <div class="tl">
+      <div class="it on"><div class="d">自 2026-09-11 生效 · 现在就在管</div>
+        <div class="h">主动利用的漏洞与严重安全事件，必须向 ENISA 报告</div>
+        <div class="b">知悉后 <b>24 小时内</b>先发早期预警，<b>72 小时内</b>提交详细通知（含性质、影响、已采取的措施），随后在规定期限内提交最终报告。逾期不报本身就是违规，与漏洞后果分开计。</div></div>
+    </div>`);
+  items.push(`
+    <h3>2027 年 12 月 11 日前要完成的</h3>
+    <div class="tl">
+      <div class="it future"><div class="d">2027-12-11 起全面适用</div>
+        <div class="h">安全设计、风险评估、漏洞处理、技术文件、CE 标志与符合性声明</div>
+        <div class="b">要能拿出：风险评估结论、软件物料清单、已知漏洞清单与处置记录、安全更新机制、技术文件、用户安全信息。缺一样，在市场监督抽查时就是不满足基本要求。</div></div>
+      <div class="it future"><div class="d">同上</div>
+        <div class="h">支持期：不少于 5 年，且必须在用户信息里写清</div>
+        <div class="b">支持期从投放市场起算，产品预期使用寿命更短时可短于 5 年，但要在技术文件里说明理由。支持期内必须持续提供安全更新——这条是长期成本，很多工厂报完价才发现自己承诺不起。</div></div>
+      ${t.third !== null ? `<div class="it future"><div class="d">同上</div>
+        <div class="h">合格评定路径：${t.note}</div>
+        <div class="b">${tier==="default" ? "普通产品可自我评估并自我声明，成本主要在文档与流程。" : "重要与关键产品涉及公告机构，周期与费用档次完全不同，报价前必须先定档。"}</div></div>` : ""}
+    </div>`);
+
+  items.push(`<h3>罚则</h3>
+    <ul>
+      <li>违反基本安全要求：最高 <b>1500 万欧元</b>，或全球年营业额的 <b>2.5%</b>，取其高</li>
+      <li>违反其他义务（含报告义务）：最高 1000 万欧元或 2%</li>
+      <li>提供不正确、不完整信息：最高 500 万欧元或 1%</li>
+    </ul>`);
+
+  const flags = [];
+  if (radio === "yes"){
+    flags.push(`<b>含无线功能。</b>除 CRA 外还触发无线电设备指令，两者都要满足。实际做的时候，射频测试与网络安全文档是两条独立的工作线，一条过不了都会卡住 CE。`);
+  }
+  if (role === "oem"){
+    flags.push(`<b>贴牌销售，你就是法律意义上的制造商。</b>工厂给的“CE 证书”多数只是无线电或安规，不覆盖 CRA。真出事时，欧盟找的是你，不是工厂。这是这类业务最常被忽略的一处。`);
+  }
+  if (size === "micro" || size === "small"){
+    flags.push(`<b>小微企业有简化，但不豁免核心义务。</b>简化的是部分文档形式要求，安全要求、报告义务、支持期一样不少。别把“简化”理解成“不用做”。`);
+  }
+  if (tier === "unsure"){
+    flags.push(`<b>档位没定，先别报价。</b>普通产品和重要产品之间差的是公告机构、周期和成本档次，定错档要么报低了亏钱，要么报高了丢单。`);
+  }
+  if (role === "trader"){
+    flags.push(`<b>纯分销不等于没事。</b>你要能证明自己尽到了核查义务：制造商的符合性声明、技术文件可获取性。抽查时拿不出来，责任会往你身上分。`);
+  }
+  flags.push(`<b>时间错觉。</b>2027 年 12 月看起来还远，但支持期是 5 年、技术文件要在产品上市前就存在。今天开始卖，就得今天就有一份能拿出来的文档，而不是明年补。`);
+
+  dt.innerHTML = items.join("") +
+    `<h3>需要你注意的 ${flags.length} 点</h3>` +
+    flags.map(f=>`<div class="flag">${f}</div>`).join("");
+  show();
+}
+
+function show(){
+  const rc = document.getElementById("resultCard");
+  rc.classList.remove("hidden");
+  rc.scrollIntoView({behavior:"smooth", block:"start"});
+}
+</script>
+</body>
+</html>

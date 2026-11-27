@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.ico">
+<title>欧盟合规小工具 · 两个免费计算器</title>
+<style>
+  :root{
+    --ink:#0F1B2D; --ink2:#33415C; --muted:#6B7893;
+    --gold:#B8873B; --gold-l:#F0E4CE;
+    --bg:#FAF9F6; --card:#FFFFFF; --line:#E4E1DA;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{background:var(--ink);color:#fff;padding:52px 24px 46px;border-bottom:3px solid var(--gold)}
+  .wrap{max-width:880px;margin:0 auto}
+  header .kicker{color:var(--gold);font-size:12.5px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+  header h1{margin:0 0 14px;font-size:29px;font-weight:600;letter-spacing:.5px;line-height:1.35}
+  header p{margin:0;color:#B9C3D6;font-size:15px;max-width:640px}
+  main{max-width:880px;margin:0 auto;padding:34px 24px 40px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  a.tool{
+    display:block;background:var(--card);border:1px solid var(--line);border-radius:11px;
+    padding:24px 22px;text-decoration:none;color:inherit;transition:.15s ease;
+  }
+  a.tool:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 20px rgba(15,27,45,.07)}
+  .tool .tag{display:inline-block;font-size:11.5px;letter-spacing:1px;color:var(--gold);border:1px solid var(--gold-l);background:#FDF9F1;border-radius:3px;padding:2px 8px;margin-bottom:12px}
+  .tool h2{margin:0 0 8px;font-size:18px;font-weight:600}
+  .tool p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7}
+  .tool .go{margin-top:14px;color:var(--ink2);font-size:13.5px;font-weight:600}
+  .tool .go span{color:var(--gold)}
+  section{margin-top:38px}
+  h3{font-size:15px;font-weight:600;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  ul{margin:0;padding-left:20px}
+  li{margin:6px 0;font-size:14px;color:var(--ink2)}
+  .callout{
+    background:#FBFAF7;border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:0 8px 8px 0;padding:16px 18px;margin-top:16px;font-size:13.5px;color:var(--ink2);
+  }
+  footer{border-top:1px solid var(--line);padding:24px;color:var(--muted);font-size:12.5px;line-height:1.75}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}header h1{font-size:23px}}
+
+/* 统一顶栏：返回主站 */
+.zwbar{background:#070C16;border-bottom:1px solid rgba(232,196,124,.22);padding:10px 0;position:relative;z-index:50}
+.zwbar .w{max-width:880px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.zwbar a{display:flex;align-items:center;gap:10px;text-decoration:none;color:#e8edff;font-size:13.5px;font-weight:600;letter-spacing:.3px}
+.zwbar img{width:30px;height:30px;border-radius:50%;display:block}
+.zwbar .bk{color:#a9c6ff;font-weight:500;font-size:13px;border:1px solid rgba(127,168,255,.3);border-radius:8px;padding:6px 14px;transition:.2s}
+.zwbar .bk:hover{background:rgba(47,124,246,.14);color:#e8c47c;border-color:rgba(232,196,124,.4)}
+.zwbar small{display:block;font-size:10px;color:#6f8099;font-weight:400;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="zwbar">
+  <div class="w">
+    <a href="https://zinwaweio.com/">
+      <img src="assets/logo-64.png" alt="ZINWAWE">
+      <span>香港金沃纬智能科技<small>ZINWAWE · COMPLIANCE TOOLS</small></span>
+    </a>
+    <a class="bk" href="https://zinwaweio.com/">← 返回官网</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Open tools · free · no signup</div>
+    <h1>欧盟合规小工具</h1>
+    <p>两个单页计算器，解决中国卖家进入欧盟时最常算错的两件事：包装要拆几行、归几个族；带软件的产品现在是不是已经有报告义务。全部在本机浏览器里算，不上传、不注册、不收费。</p>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <a class="tool" href="./ppwr-packaging-family.html">
+      <div class="tag">PACKAGING · EPR</div>
+      <h2>包装归族计算器</h2>
+      <p>输入材质与款数，算出申报行数、归族数、涉及几个生态组织，以及现在就要准备的资料清单。含电池、含电子的产品会自动提示额外流程。</p>
+      <div class="go">打开 <span>→</span></div>
+    </a>
+    <a class="tool" href="./cra-scope-check.html">
+      <div class="tag">CYBERSECURITY · CRA</div>
+      <h2>CRA 报告义务自检</h2>
+      <p>七个问题判断产品是否落在欧盟网络弹性法案范围内、属于哪一档，以及 2026 年 9 月 11 日起就已经生效的报告义务具体是什么。</p>
+      <div class="go">打开 <span>→</span></div>
+    </a>
+  </div>
+
+  <section>
+    <h3>为什么做这两个工具</h3>
+    <ul>
+      <li>这两件事在实操里最容易被算错，而算错的代价是钱：族数报多了，最低收费翻倍；报告义务漏了，罚的是营业额比例。</li>
+      <li>规则本身是公开法规，不该被包装成黑箱。给工具，比给销售话术更有用。</li>
+      <li>归族逻辑来自真实申报案例，不是从法规里抄的定义——所以它跟代表实际怎么收钱是对得上的。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h3>这两个工具不做什么</h3>
+    <ul>
+      <li><b>不报价。</b>费率、最低收费、代表服务费各国每年变，必须由持证代表出正式报价。</li>
+      <li><b>不下合规结论。</b>只给结构估算和资料清单，不判断你是否合规、是否需要授权代表。</li>
+      <li><b>不代替实测和第三方评估。</b>重量要称，射频与网络安全测试要实验室出报告，工具替代不了。</li>
+    </ul>
+    <div class="callout">
+      需要有人把表填完、对着生态组织核账、在欧盟签下责任人那一栏，写信说明产品与出口国家：<b>vincent@zinwaweio.com</b>。第一次判断不收费。
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    ZINWAWE · HK ZINWAVE INTELLIGENT TECHNOLOGY CO., LIMITED<br>
+    开源工具，MIT 许可，可自由复制、修改、商用，保留出处即可。输出为估算，不构成法律意见或合规认证。
+  </div>
+</footer>
+</body>
+</html>

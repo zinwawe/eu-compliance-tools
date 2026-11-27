@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.ico">
+<title>包装归族计算器 · 欧盟 EPR 申报行数与族数估算</title>
+<style>
+  :root{
+    --ink:#0F1B2D; --ink2:#33415C; --muted:#6B7893;
+    --gold:#B8873B; --gold-l:#F0E4CE;
+    --bg:#FAF9F6; --card:#FFFFFF; --line:#E4E1DA;
+    --ok:#2F7D5F; --warn:#B4552A; --warn-bg:#FBF1EA;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    background:var(--ink); color:#fff; padding:34px 24px 30px;
+    border-bottom:3px solid var(--gold);
+  }
+  .wrap{max-width:920px;margin:0 auto}
+  header h1{margin:0 0 8px;font-size:23px;letter-spacing:.3px;font-weight:600}
+  header p{margin:0;color:#B9C3D6;font-size:14px;max-width:660px}
+  main{max-width:920px;margin:0 auto;padding:26px 24px 60px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:22px 22px 20px;margin-bottom:18px;
+  }
+  .card h2{
+    margin:0 0 4px;font-size:16px;font-weight:600;letter-spacing:.2px;
+  }
+  .card h2 .n{
+    display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;
+    background:var(--gold);color:#fff;border-radius:50%;font-size:12px;margin-right:8px;
+    vertical-align:1px;
+  }
+  .hint{color:var(--muted);font-size:13px;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{
+    text-align:left;font-weight:600;font-size:12px;color:var(--muted);
+    padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  td{padding:6px 8px;border-bottom:1px solid #F1EFE9;vertical-align:middle}
+  select,input[type=number],input[type=text]{
+    width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:5px;
+    font-size:14px;font-family:inherit;color:var(--ink);background:#fff;
+  }
+  select:focus,input:focus{outline:2px solid var(--gold-l);border-color:var(--gold)}
+  input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold);cursor:pointer}
+  .c{text-align:center}
+  .del{
+    background:none;border:none;color:#B9B2A6;cursor:pointer;font-size:17px;line-height:1;
+    padding:2px 4px;border-radius:4px;
+  }
+  .del:hover{color:var(--warn);background:var(--warn-bg)}
+  .row-tools{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
+  button{
+    font-family:inherit;font-size:14px;cursor:pointer;border-radius:6px;
+    border:1px solid var(--line);background:#fff;color:var(--ink2);padding:8px 14px;
+  }
+  button:hover{border-color:var(--gold);color:var(--ink)}
+  button.primary{
+    background:var(--ink);color:#fff;border-color:var(--ink);padding:11px 26px;
+    font-size:15px;font-weight:600;
+  }
+  button.primary:hover{background:#1B2C46;border-color:#1B2C46}
+  .markets{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .markets label{
+    display:flex;align-items:center;gap:6px;border:1px solid var(--line);
+    border-radius:20px;padding:5px 13px;font-size:13.5px;cursor:pointer;background:#fff;
+  }
+  .markets label:hover{border-color:var(--gold)}
+  .markets input{width:15px;height:15px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 20px}
+  .kpi{
+    background:#FBFAF7;border:1px solid var(--line);border-radius:8px;
+    padding:14px 16px;text-align:center;
+  }
+  .kpi .v{font-size:32px;font-weight:700;color:var(--gold);line-height:1.15}
+  .kpi .k{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .kpi .s{font-size:11.5px;color:#9AA3B2;margin-top:2px}
+  h3{font-size:14px;font-weight:600;margin:22px 0 8px;color:var(--ink2)}
+  ul{margin:6px 0 0;padding-left:20px}
+  li{margin:4px 0}
+  .flag{
+    background:var(--warn-bg);border-left:3px solid var(--warn);border-radius:0 6px 6px 0;
+    padding:10px 14px;margin:8px 0;font-size:13.5px;color:#6E3A20;
+  }
+  .flag b{color:var(--warn)}
+  .calm{
+    background:#F3F7F4;border-left:3px solid var(--ok);border-radius:0 6px 6px 0;
+    padding:10px 14px;margin:8px 0;font-size:13.5px;color:#25513C;
+  }
+  .fam{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+  .fam th{background:#FBFAF7;font-size:12px;padding:8px}
+  .fam td{padding:8px}
+  .fam td:first-child{font-weight:600;color:var(--ink)}
+  .hidden{display:none}
+  footer{
+    border-top:1px solid var(--line);padding:22px 24px 40px;color:var(--muted);
+    font-size:12.5px;line-height:1.75;
+  }
+  footer .wrap{max-width:920px}
+  footer b{color:var(--ink2)}
+  .note{font-size:12.5px;color:var(--muted);margin-top:14px}
+  @media(max-width:680px){
+    .kpis{grid-template-columns:1fr}
+    table{font-size:13px}
+    th,td{padding:5px 4px}
+  }
+  @media print{
+    header{background:#fff;color:var(--ink);border-bottom:2px solid var(--ink)}
+    header p{color:var(--ink2)}
+    button,.row-tools,#inputCard{display:none}
+  }
+
+/* 统一顶栏：返回主站 */
+.zwbar{background:#070C16;border-bottom:1px solid rgba(232,196,124,.22);padding:10px 0;position:relative;z-index:50}
+.zwbar .w{max-width:880px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.zwbar a{display:flex;align-items:center;gap:10px;text-decoration:none;color:#e8edff;font-size:13.5px;font-weight:600;letter-spacing:.3px}
+.zwbar img{width:30px;height:30px;border-radius:50%;display:block}
+.zwbar .bk{color:#a9c6ff;font-weight:500;font-size:13px;border:1px solid rgba(127,168,255,.3);border-radius:8px;padding:6px 14px;transition:.2s}
+.zwbar .bk:hover{background:rgba(47,124,246,.14);color:#e8c47c;border-color:rgba(232,196,124,.4)}
+.zwbar small{display:block;font-size:10px;color:#6f8099;font-weight:400;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="zwbar">
+  <div class="w">
+    <a href="https://zinwaweio.com/">
+      <img src="assets/logo-64.png" alt="ZINWAWE">
+      <span>香港金沃纬智能科技<small>ZINWAWE · COMPLIANCE TOOLS</small></span>
+    </a>
+    <a class="bk" href="https://zinwaweio.com/">← 返回官网</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <h1>包装归族计算器</h1>
+    <p>输入你的产品材质与款数，算出欧盟 EPR 申报要拆几行、归几个族、涉及几个生态组织，以及现在就要准备的资料清单。不收费、不注册、不传数据——全部在本机浏览器里算完。</p>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="inputCard">
+    <h2><span class="n">1</span>填入产品材质</h2>
+    <p class="hint">一行填一种材质。同一款产品若包装用了塑料＋纸卡，请拆成两行。重量填<b>单件包装净重</b>（克），不含产品本体。</p>
+
+    <table id="rowsTable">
+      <thead>
+        <tr>
+          <th style="min-width:150px">材质</th>
+          <th style="width:82px">款数</th>
+          <th style="width:104px">单件包装重(g)</th>
+          <th style="width:74px" class="c">含电池</th>
+          <th style="width:74px" class="c">含电子</th>
+          <th style="width:38px"></th>
+        </tr>
+      </thead>
+      <tbody id="rowsBody"></tbody>
+    </table>
+
+    <div class="row-tools">
+      <button onclick="addRow()">＋ 再加一种材质</button>
+      <span class="hint" style="margin:0">含电池或含电子的产品，要额外走电池 / 电子电器生态组织</span>
+    </div>
+
+    <h3>销售市场</h3>
+    <p class="hint" style="margin-bottom:8px">每个国家要分别注册、分别设最低收费，金额各不相同。此工具只算申报结构，不报价。</p>
+    <div class="markets" id="markets"></div>
+
+    <div style="margin-top:22px">
+      <button class="primary" onclick="calc()">计算</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="resultCard">
+    <h2><span class="n">2</span>结果</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="kLines">–</div><div class="k">申报行数</div><div class="s">按材质分行</div></div>
+      <div class="kpi"><div class="v" id="kFams">–</div><div class="k">归族数</div><div class="s">同材质大类归一族</div></div>
+      <div class="kpi"><div class="v" id="kSchemes">–</div><div class="k">生态组织数</div><div class="s">最低收费按此计</div></div>
+    </div>
+
+    <h3>族明细</h3>
+    <table class="fam" id="famTable"></table>
+
+    <h3>现在就要准备的资料</h3>
+    <ul id="docs"></ul>
+
+    <div id="flags"></div>
+
+    <h3>这个工具不算什么</h3>
+    <ul>
+      <li><b>不算钱。</b>各国的生态贡献费率、最低收费、代表服务费都不一样，且每年调整，必须由持证代表出正式报价。</li>
+      <li><b>不下合规结论。</b>这里只算申报结构，不判断你的产品是否合规、是否需要授权代表。</li>
+      <li><b>不代替实测。</b>重量必须是称出来的。按估算申报，日后核账要补缴，还可能被加收滞纳金。</li>
+    </ul>
+
+    <div class="calm">
+      需要有人替你把这些表填完、对着生态组织核账、在法国或德国签下责任人那一栏，可以来信说明产品情况：<b>vincent@zinwaweio.com</b>。第一次判断不收费。
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>免责声明</b><br>
+    本工具用于初步规划，输出为估算结果，不构成法律意见、税务意见或合规认证。欧盟及各国 EPR 规则持续修订，实际申报口径以持证生产者责任组织（PRO）与授权代表出具的正式文件为准。<br>
+    依据：欧盟包装与包装废弃物法规（PPWR, Regulation (EU) 2025/40）及各国国内延伸生产者责任（EPR）实施规则。归族逻辑来自真实申报案例，非官方定义。<br>
+    <span class="note">ZINWAWE · HK ZINWAVE INTELLIGENT TECHNOLOGY CO., LIMITED · 开源工具，可自由复制修改，保留出处即可。</span>
+  </div>
+</footer>
+
+<script>
+const MATERIALS = [
+  {v:"paper",        t:"纸与纸板",           g:"纸"},
+  {v:"plastic_pet",  t:"塑料 · PET",         g:"塑料"},
+  {v:"plastic_pe",   t:"塑料 · PE",          g:"塑料"},
+  {v:"plastic_pp",   t:"塑料 · PP",          g:"塑料"},
+  {v:"plastic_ps",   t:"塑料 · PS",          g:"塑料"},
+  {v:"plastic_pvc",  t:"塑料 · PVC",         g:"塑料"},
+  {v:"plastic_other",t:"塑料 · 其他/混合",   g:"塑料"},
+  {v:"glass",        t:"玻璃",               g:"玻璃"},
+  {v:"metal_steel",  t:"金属 · 钢/铁",       g:"金属"},
+  {v:"metal_alu",    t:"金属 · 铝",          g:"金属"},
+  {v:"wood",         t:"木质",               g:"木质"},
+  {v:"textile",      t:"纺织/纤维",          g:"纺织"},
+  {v:"ceramic",      t:"陶瓷",               g:"陶瓷"},
+  {v:"inert",        t:"惰性材料（水泥/石膏/石）", g:"惰性"},
+  {v:"other",        t:"其他（复合材料等）", g:"其他"}
+];
+const GROUP_LABEL = {
+  "纸":"纸与纸板","塑料":"塑料","玻璃":"玻璃","金属":"金属",
+  "木质":"木质","纺织":"纺织","陶瓷":"陶瓷","惰性":"惰性材料","其他":"其他"
+};
+const MARKETS = ["法国","德国","西班牙","意大利","荷兰","比利时","波兰","奥地利","瑞典","英国"];
+
+function optHtml(sel){
+  return MATERIALS.map(m =>
+    `<option value="${m.v}"${m.v===sel?" selected":""}>${m.t}</option>`).join("");
+}
+
+function addRow(mat){
+  const tb = document.getElementById("rowsBody");
+  const tr = document.createElement("tr");
+  tr.innerHTML =
+    `<td><select>${optHtml(mat||"paper")}</select></td>
+     <td><input type="number" min="0" step="1" value="1"></td>
+     <td><input type="number" min="0" step="1" placeholder="如实称重"></td>
+     <td class="c"><input type="checkbox"></td>
+     <td class="c"><input type="checkbox"></td>
+     <td class="c"><button class="del" title="删除这一行" onclick="this.closest('tr').remove()">×</button></td>`;
+  tb.appendChild(tr);
+}
+
+function initMarkets(){
+  document.getElementById("markets").innerHTML = MARKETS.map((m,i)=>
+    `<label><input type="checkbox" value="${m}"${i===0?" checked":""}>${m}</label>`).join("");
+}
+
+function readRows(){
+  const out = [];
+  document.querySelectorAll("#rowsBody tr").forEach(tr=>{
+    const sel = tr.querySelector("select");
+    const nums = tr.querySelectorAll("input[type=number]");
+    const cbs  = tr.querySelectorAll("input[type=checkbox]");
+    const qty = parseInt(nums[0].value || "0", 10);
+    const wt  = parseFloat(nums[1].value || "0");
+    if (qty <= 0) return;
+    const m = MATERIALS.find(x=>x.v===sel.value);
+    out.push({
+      mat: m.v, matName: m.t, group: m.g,
+      qty, wt: isNaN(wt)?0:wt,
+      battery: cbs[0].checked, electronic: cbs[1].checked
+    });
+  });
+  return out;
+}
+
+function calc(){
+  const rows = readRows();
+  const mkts = [...document.querySelectorAll("#markets input:checked")].map(i=>i.value);
+  if (!rows.length){
+    alert("至少填一行，款数要大于 0。");
+    return;
+  }
+  if (!mkts.length){
+    alert("选一个销售市场。");
+    return;
+  }
+
+  // 归族：材质大类 + 电子属性
+  const famMap = new Map();
+  rows.forEach(r=>{
+    const isElec = r.electronic || r.battery;
+    const key = r.group + (isElec ? "|E" : "");
+    if (!famMap.has(key)){
+      famMap.set(key, {
+        group: r.group, elec: isElec, qty: 0, mats: new Set(), wt: 0, battery: false, electronic: false
+      });
+    }
+    const f = famMap.get(key);
+    f.qty += r.qty;
+    f.mats.add(r.matName);
+    f.wt  += r.wt * r.qty;
+    f.battery = f.battery || r.battery;
+    f.electronic = f.electronic || r.electronic;
+  });
+
+  const fams = [...famMap.values()];
+  const hasElec = rows.some(r=>r.electronic);
+  const hasBatt = rows.some(r=>r.battery);
+  const schemes = 1 + (hasElec?1:0) + (hasBatt?1:0);
+
+  document.getElementById("kLines").textContent   = rows.length;
+  document.getElementById("kFams").textContent    = fams.length;
+  document.getElementById("kSchemes").textContent = schemes;
+
+  // 族明细
+  const ft = document.getElementById("famTable");
+  ft.innerHTML =
+    `<thead><tr><th>族</th><th>包含材质</th><th class="c">款数</th><th class="c">包装总重</th><th>归并理由</th></tr></thead><tbody>` +
+    fams.map((f,i)=>{
+      const reason = f.elec
+        ? "含电池/电子部件，走电子与电池流程，单独成族"
+        : "同为" + GROUP_LABEL[f.group] + "，回收流一致";
+      return `<tr>
+        <td>族 ${i+1}</td>
+        <td>${[...f.mats].join("、")}</td>
+        <td class="c">${f.qty}</td>
+        <td class="c">${f.wt>0 ? (f.wt/1000).toFixed(2)+" kg" : "待称重"}</td>
+        <td style="color:#6B7893">${reason}</td>
+      </tr>`;
+    }).join("") + "</tbody>";
+
+  // 资料清单
+  const docs = [
+    "每族的 SKU 清单（型号 + 名称 + 款数），与申报行的款数必须对得上",
+    "单件包装净重：按材质分别称重，不能取平均、不能按产品总重倒推",
+    "包装层级：初级（产品直接包装）/ 次级（中包装）/ 三级（运输箱）分别说明",
+    "是否含再生材料、是否可回收、是否可堆肥",
+    "各国年销量（件/年）：由品牌方或贸易商提供，工厂通常没有这个数"
+  ];
+  if (hasBatt || hasElec){
+    docs.push("电子部件清单：是否含无线模块（WiFi/蓝牙/蜂窝）——含则同时触发无线电设备指令与网络弹性法案");
+  }
+  if (hasBatt){
+    docs.push("电池四项：电池化学体系（锂离子/锂金属/镍氢等）、单只电池重量（g）、是否可被终端用户拆卸、每件产品用几节");
+  }
+  if (mkts.length > 1){
+    docs.push(`多国申报：${mkts.join("、")} 需分别注册，各国的注册号、代表、年报表都要单独维护`);
+  }
+  document.getElementById("docs").innerHTML = docs.map(d=>`<li>${d}</li>`).join("");
+
+  // 动态提示
+  const flags = [];
+
+  const polyMats = rows.filter(r=>r.mat.startsWith("plastic_")).map(r=>r.matName);
+  if (new Set(polyMats).size > 1){
+    flags.push(`<b>塑料分了 ${new Set(polyMats).size} 种聚合物。</b>申报行要分开写，但归族时可以并成塑料一族——族是按材质大类算的，不是按聚合物算的。这一点弄反，会把族数报多、把最低收费算多。`);
+  }
+  if (rows.some(r=>r.mat==="other")){
+    flags.push(`<b>选了「其他/复合材料」。</b>复合包装（例如纸塑复合、镀铝膜）在多数国家要求按主要材质或按层申报，判定口径各国不同，建议先向代表确认再定行数。`);
+  }
+  if (hasBatt){
+    flags.push(`<b>含电池。</b>电池是独立的生态组织、独立的最低收费，和包装费不在一张单上。很多人只报了包装、漏了电池，被平台查出来时是两条一起罚。`);
+  }
+  if (hasElec){
+    flags.push(`<b>含电子部件。</b>除包装与电池外，还要走废弃电子电器（WEEE/DEEE）注册。若含无线功能，另触发无线电设备指令；若可联网，网络弹性法案的报告义务自 2026 年 9 月 11 日起已生效。`);
+  }
+  if (rows.some(r=>r.wt === 0)){
+    flags.push(`<b>有行没填重量。</b>重量是收费基数，空着这行就算不出钱。必须实际称，估的数到核账时要补缴。`);
+  }
+  if (schemes > 1){
+    flags.push(`<b>你涉及 ${schemes} 个生态组织。</b>关键一点：最低收费和代表服务费是按生态组织收的，<u>不按材质、不按族</u>。所以把 231 款拆成三种材质，只是申报表多了几行，不会因此多出三份最低收费——这个反直觉，但已经过持证代表书面确认。`);
+  } else {
+    flags.push(`<b>你只涉及包装一个生态组织。</b>这是最简单的情形，材料齐的话流程通常在两周量级内能走完。`);
+  }
+  if (mkts.includes("英国")){
+    flags.push(`<b>英国不在欧盟境内。</b>英国有独立的包装 EPR 与 UKCA 体系，与欧盟的注册不通用，要单独一套。`);
+  }
+
+  document.getElementById("flags").innerHTML =
+    `<h3>需要你注意的 ${flags.length} 点</h3>` +
+    flags.map(f=>`<div class="flag">${f}</div>`).join("");
+
+  const rc = document.getElementById("resultCard");
+  rc.classList.remove("hidden");
+  rc.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+addRow("plastic_pp");
+addRow("ceramic");
+initMarkets();
+</script>
+</body>
+</html>
